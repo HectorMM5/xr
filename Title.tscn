@@ -1,5 +1,7 @@
 [gd_scene format=3 uid="uid://dqvd83hbhjjy5"]
 
+[ext_resource type="Script" uid="uid://cgnig7osn11n5" path="res://scripts/Title.gd" id="1_a202f"]
+
 [sub_resource type="LabelSettings" id="LabelSettings_yyfkv"]
 font_size = 60
 outline_size = 10
@@ -15,6 +17,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+script = ExtResource("1_a202f")
 
 [node name="CenterContainer" type="CenterContainer" parent="." unique_id=1666834094]
 layout_mode = 1
@@ -37,12 +40,12 @@ label_settings = SubResource("LabelSettings_yyfkv")
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Button2" type="Button" parent="CenterContainer/VBoxContainer" unique_id=1460059483]
+[node name="Live" type="Button" parent="CenterContainer/VBoxContainer" unique_id=1460059483]
 custom_minimum_size = Vector2(600, 200)
 layout_mode = 2
 keep_pressed_outside = true
 
-[node name="Label" type="Label" parent="CenterContainer/VBoxContainer/Button2" unique_id=656797386]
+[node name="Label" type="Label" parent="CenterContainer/VBoxContainer/Live" unique_id=656797386]
 custom_minimum_size = Vector2(0, 200)
 layout_mode = 1
 anchors_preset = 14
@@ -58,11 +61,11 @@ label_settings = SubResource("LabelSettings_5hxu8")
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Button3" type="Button" parent="CenterContainer/VBoxContainer" unique_id=1543877556]
+[node name="Import" type="Button" parent="CenterContainer/VBoxContainer" unique_id=1543877556]
 custom_minimum_size = Vector2(400, 200)
 layout_mode = 2
 
-[node name="Label" type="Label" parent="CenterContainer/VBoxContainer/Button3" unique_id=1448220436]
+[node name="Label" type="Label" parent="CenterContainer/VBoxContainer/Import" unique_id=1448220436]
 custom_minimum_size = Vector2(0, 200)
 layout_mode = 1
 anchors_preset = 14
@@ -77,3 +80,6 @@ text = "Import capture file"
 label_settings = SubResource("LabelSettings_5hxu8")
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[connection signal="pressed" from="CenterContainer/VBoxContainer/Live" to="." method="_on_live_pressed"]
+[connection signal="pressed" from="CenterContainer/VBoxContainer/Import" to="." method="_on_import_pressed"]

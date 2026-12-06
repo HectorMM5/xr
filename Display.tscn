@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://v68iuppq54bp"]
 
-[ext_resource type="Script" uid="uid://dikjjfw7kfahx" path="res://scripts/Main.gd" id="1_a0tk4"]
-[ext_resource type="Script" uid="uid://0b2k7du4tas8" path="res://scripts/AvatarController.gd" id="1_noarx"]
-[ext_resource type="PackedScene" uid="uid://c1ih8j05s6378" path="res://assets/X Bot.fbx" id="2_a0tk4"]
+[ext_resource type="Script" uid="uid://dikjjfw7kfahx" path="res://scripts/Main.gd" id="1_4i1gi"]
+[ext_resource type="PackedScene" uid="uid://c1ih8j05s6378" path="res://assets/X Bot.fbx" id="2_cpe2j"]
+[ext_resource type="Script" uid="uid://0b2k7du4tas8" path="res://scripts/AvatarController.gd" id="3_7bmks"]
 
 [sub_resource type="Animation" id="Animation_a0tk4"]
 resource_name = "Cameraman_arm|Motion_bone"
@@ -700,12 +700,12 @@ _data = {
 }
 
 [node name="Root" type="Node3D" unique_id=1771869246 node_paths=PackedStringArray("avatar_controller")]
-script = ExtResource("1_a0tk4")
+script = ExtResource("1_4i1gi")
 avatar_controller = NodePath("X Bot")
 
-[node name="X Bot" parent="." unique_id=669702648 node_paths=PackedStringArray("skeleton") instance=ExtResource("2_a0tk4")]
+[node name="X Bot" parent="." unique_id=669702648 node_paths=PackedStringArray("skeleton") instance=ExtResource("2_cpe2j")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0005156994, 0, 0.048895597)
-script = ExtResource("1_noarx")
+script = ExtResource("3_7bmks")
 skeleton = NodePath("Skeleton3D")
 
 [node name="Skeleton3D" parent="X Bot" index="0" unique_id=468572882]
