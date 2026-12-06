@@ -67,3 +67,44 @@ func update_avatar():
 	avatar_controller.apply_pose(
 		interpolated.joint_rotations
 	)
+
+
+func export_recording(
+	file_path: String,
+	duration: float,
+	fps: float
+):
+	var recorder = MockInput.new()
+	var recording: Array = []
+
+	var frame_count = int(duration * fps)
+
+	for i in range(frame_count + 1):
+		var timestamp = float(i) / fps
+		var dto = recorder.get_frame(timestamp)
+
+		recording.append(dto)
+
+	var file = FileAccess.open(
+		file_path,
+		FileAccess.WRITE
+	)
+
+	if file == null:
+		push_error("Could not create recording")
+		return
+
+	file.store_string(JSON.stringify(recording, "\t"))
+	file.close()
+
+	print("Recording exported: ", file_path)
+	print("Frames: ", recording.size())
+
+
+
+func _ready():
+	export_recording(
+		"res://recording.json",
+		10.0,
+		60.0
+	)
