@@ -1,0 +1,79 @@
+[gd_scene format=3 uid="uid://dqvd83hbhjjy5"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_yyfkv"]
+font_size = 60
+outline_size = 10
+outline_color = Color(1, 0, 0, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_5hxu8"]
+font_size = 65
+
+[node name="Control" type="Control" unique_id=1074351719]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="CenterContainer" type="CenterContainer" parent="." unique_id=1666834094]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer" unique_id=803444416]
+custom_minimum_size = Vector2(1000, 500)
+layout_mode = 2
+alignment = 1
+
+[node name="Label" type="Label" parent="CenterContainer/VBoxContainer" unique_id=1201247022]
+custom_minimum_size = Vector2(0, 200)
+layout_mode = 2
+text = "MOTION CAPTURE AVATAR"
+label_settings = SubResource("LabelSettings_yyfkv")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Button2" type="Button" parent="CenterContainer/VBoxContainer" unique_id=1460059483]
+custom_minimum_size = Vector2(600, 200)
+layout_mode = 2
+keep_pressed_outside = true
+
+[node name="Label" type="Label" parent="CenterContainer/VBoxContainer/Button2" unique_id=656797386]
+custom_minimum_size = Vector2(0, 200)
+layout_mode = 1
+anchors_preset = 14
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_top = -45.0
+offset_bottom = 45.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "Live capture"
+label_settings = SubResource("LabelSettings_5hxu8")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Button3" type="Button" parent="CenterContainer/VBoxContainer" unique_id=1543877556]
+custom_minimum_size = Vector2(400, 200)
+layout_mode = 2
+
+[node name="Label" type="Label" parent="CenterContainer/VBoxContainer/Button3" unique_id=1448220436]
+custom_minimum_size = Vector2(0, 200)
+layout_mode = 1
+anchors_preset = 14
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_top = -45.0
+offset_bottom = 45.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "Import capture file"
+label_settings = SubResource("LabelSettings_5hxu8")
+horizontal_alignment = 1
+vertical_alignment = 1
