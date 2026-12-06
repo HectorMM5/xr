@@ -31,11 +31,11 @@ var joint_mapping = {
 func translate(dto: Dictionary) -> MotionFrame:
 	var frame = MotionFrame.new()
 
-	frame.frame_number = dto["frame_number"]
-	frame.timestamp = dto["timestamp"]
+	frame.frame_number = int(dto["frame_number"])
+	frame.timestamp = float(dto["timestamp"])
 
 	for segment in dto["segments"]:
-		var id = segment["id"]
+		var id: int = int(segment["id"])
 
 		if not joint_mapping.has(id):
 			continue

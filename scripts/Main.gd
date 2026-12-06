@@ -1,36 +1,71 @@
 extends Node3D
 
+enum InputMode {
+	FILE,
+	LIVE
+}
+
 @export var avatar_controller: Node3D
 
-var mock = MockInput.new()
+@export var input_mode: InputMode = InputMode.LIVE
+
+@export var file_path: String = "res://assets/walk.json"
+@export var udp_port: int = 9000
+
+var file_input = FileInput.new()
+var stream_input = StreamInput.new()
 var translator = QualisysTranslator.new()
 
-var capture_fps: float = 30.0
 var playback_delay: float = 0.1
-
 var elapsed: float = 0.0
-var next_capture_time: float = 0.0
+
+var start_timestamp: float = 0.0
+var playback_started: bool = false
 
 var frames: Array[MotionFrame] = []
 
+var loaded: bool = false
+
+
+func _ready():
+	match input_mode:
+		InputMode.FILE:
+			loaded = file_input.load_file(file_path)
+
+		InputMode.LIVE:
+			loaded = stream_input.start(udp_port)
+
 
 func _process(delta: float):
-	elapsed += delta
+	if not loaded:
+		return
 
-	generate_mock_frames()
+	if playback_started:
+		elapsed += delta
+
+	match input_mode:
+		InputMode.FILE:
+			file_input.feed_frames(delta, receive_dto)
+
+		InputMode.LIVE:
+			stream_input.feed_frames(receive_dto)
+
 	update_avatar()
 
 
-func generate_mock_frames():
-	var capture_interval = 1.0 / capture_fps
+func receive_dto(dto: Dictionary):
+	var frame = translator.translate(dto)
 
-	while next_capture_time <= elapsed:
-		var dto = mock.get_frame(next_capture_time)
-		var frame = translator.translate(dto)
+	# Establish the time origin using the first frame.
+	if not playback_started:
+		start_timestamp = frame.timestamp
+		elapsed = 0.0
+		playback_started = true
 
-		receive_frame(frame)
+	# Normalize incoming timestamps.
+	frame.timestamp -= start_timestamp
 
-		next_capture_time += capture_interval
+	receive_frame(frame)
 
 
 func receive_frame(frame: MotionFrame):
@@ -42,20 +77,25 @@ func receive_frame(frame: MotionFrame):
 
 
 func update_avatar():
+	if not playback_started or frames.is_empty():
+		return
+
 	var playback_time = elapsed - playback_delay
 
 	if playback_time < 0.0:
 		return
 
-	if frames.size() < 2:
-		return
-
-	# Remove frames that are no longer needed.
-	while frames.size() > 2:
+	while frames.size() > 1:
 		if frames[1].timestamp > playback_time:
 			break
 
 		frames.pop_front()
+
+	if frames.size() == 1:
+		avatar_controller.apply_pose(
+			frames[0].joint_rotations
+		)
+		return
 
 	var previous = frames[0]
 	var next = frames[1]
@@ -69,42 +109,5 @@ func update_avatar():
 	)
 
 
-func export_recording(
-	file_path: String,
-	duration: float,
-	fps: float
-):
-	var recorder = MockInput.new()
-	var recording: Array = []
-
-	var frame_count = int(duration * fps)
-
-	for i in range(frame_count + 1):
-		var timestamp = float(i) / fps
-		var dto = recorder.get_frame(timestamp)
-
-		recording.append(dto)
-
-	var file = FileAccess.open(
-		file_path,
-		FileAccess.WRITE
-	)
-
-	if file == null:
-		push_error("Could not create recording")
-		return
-
-	file.store_string(JSON.stringify(recording, "\t"))
-	file.close()
-
-	print("Recording exported: ", file_path)
-	print("Frames: ", recording.size())
-
-
-
-func _ready():
-	export_recording(
-		"res://recording.json",
-		10.0,
-		60.0
-	)
+func _exit_tree():
+	stream_input.stop()
