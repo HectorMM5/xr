@@ -28,11 +28,10 @@ var joint_mapping: Dictionary = {
 }
 
 
-func translate(dto: Dictionary) -> MotionFrame:
+func translate(dto: Dictionary, timestamp: float) -> MotionFrame:
 	var frame = MotionFrame.new()
 
-	frame.frame_number = int(dto["frame_number"])
-	frame.timestamp = float(dto["timestamp"])
+	frame.timestamp = timestamp
 
 	for segment in dto["segments"]:
 		var id: int = int(segment["id"])

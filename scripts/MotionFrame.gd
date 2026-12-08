@@ -1,7 +1,6 @@
 class_name MotionFrame
 extends RefCounted
 
-var frame_number: int
 var timestamp: float
 
 var root_position: Vector3 = Vector3.ZERO
@@ -28,7 +27,6 @@ func interpolate(
 
 	var result = MotionFrame.new()
 
-	result.frame_number = frame_number
 	result.timestamp = lerpf(
 		timestamp, next.timestamp, weight
 	)
