@@ -1,7 +1,7 @@
 class_name QualisysTranslator
 extends RefCounted
 
-var joint_mapping = {
+var joint_mapping: Dictionary = {
 	1: Joint.Type.HIPS,
 	2: Joint.Type.SPINE,
 	3: Joint.Type.CHEST,
@@ -45,9 +45,7 @@ func translate(dto: Dictionary) -> MotionFrame:
 		var p = segment["position"]
 		var r = segment["rotation"]
 
-		var position = Vector3(
-			p[0], p[1], p[2]
-		) / 1000.0
+		var position = Vector3(p[0], p[1], p[2])
 
 		var rotation = Quaternion(
 			r[0], r[1], r[2], r[3]

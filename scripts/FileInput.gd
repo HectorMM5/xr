@@ -7,7 +7,6 @@ var current_index: int = 0
 var elapsed: float = 0.0
 var start_timestamp: float = 0.0
 
-
 func load_file(file_path: String) -> bool:
 	if not FileAccess.file_exists(file_path):
 		push_error("File does not exist: " + file_path)

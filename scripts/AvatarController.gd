@@ -3,13 +3,9 @@ extends Node3D
 @export var skeleton: Skeleton3D
 
 var bone_ids: Dictionary = {}
-var rest_rotations: Dictionary = {}
 var global_rest_rotations: Dictionary = {}
 
-var calibration_rotations: Dictionary = {}
-var calibrated: bool = false
-
-var BONE_MAPPING = {
+var BONE_MAPPING: Dictionary = {
 	Joint.Type.HIPS: "mixamorig_Hips",
 	Joint.Type.SPINE: "mixamorig_Spine",
 	Joint.Type.CHEST: "mixamorig_Spine2",
@@ -38,81 +34,52 @@ var BONE_MAPPING = {
 
 func _ready():
 	if skeleton == null:
-		push_error("Skeleton has not been assigned")
+		push_error("Skeleton not assigned")
 		return
 
 	for joint in BONE_MAPPING:
-		var id = skeleton.find_bone(BONE_MAPPING[joint])
+		var bone_name: String = BONE_MAPPING[joint]
+		var bone_id: int = skeleton.find_bone(bone_name)
 
-		if id == -1:
-			push_warning("Bone not found: " + BONE_MAPPING[joint])
+		if bone_id == -1:
+			push_warning("Bone not found: " + bone_name)
 			continue
 
-		bone_ids[joint] = id
+		bone_ids[joint] = bone_id
 
-		rest_rotations[joint] = skeleton.get_bone_rest(
-			id
-		).basis.orthonormalized().get_rotation_quaternion()
+		global_rest_rotations[joint] = (
+			skeleton.get_bone_global_rest(bone_id)
+			.basis.orthonormalized()
+			.get_rotation_quaternion()
+		)
 
-		global_rest_rotations[joint] = skeleton.get_bone_global_rest(
-			id
-		).basis.orthonormalized().get_rotation_quaternion()
+	print("Mapped bones: ", bone_ids.size())
 
 
 func rotate_joint(joint: Joint.Type, rotation: Quaternion):
 	if not bone_ids.has(joint):
 		return
 
-	if not calibration_rotations.has(joint):
-		return
-
 	var bone_id: int = bone_ids[joint]
 
-	var correction: Quaternion = calibration_rotations[joint]
+	var rest: Quaternion = global_rest_rotations[joint]
 
-	var target_rotation = (
-		rotation * correction
+	var target_rotation: Quaternion = (
+		rotation * rest
 	).normalized()
 
-	var pose = skeleton.get_bone_global_pose(bone_id)
+	var pose: Transform3D = skeleton.get_bone_global_pose(bone_id)
+	var scale: Vector3 = pose.basis.get_scale()
 
-	pose.basis = Basis(target_rotation)
+	pose.basis = Basis(target_rotation) * Basis.from_scale(scale)
 
 	skeleton.set_bone_global_pose(bone_id, pose)
 
 
 func apply_pose(rotations: Dictionary):
-	if rotations.is_empty():
-		return
-
-	if not calibrated:
-		calibrate(rotations)
-
 	for joint in BONE_MAPPING:
 		if rotations.has(joint):
 			rotate_joint(joint, rotations[joint])
-			
-			
-func calibrate(rotations: Dictionary):
-	calibration_rotations.clear()
-
-	for joint in BONE_MAPPING:
-		if not bone_ids.has(joint):
-			continue
-
-		if not rotations.has(joint):
-			continue
-
-		var source_rest: Quaternion = rotations[joint]
-		var avatar_rest: Quaternion = global_rest_rotations[joint]
-
-		calibration_rotations[joint] = (
-			source_rest.inverse() * avatar_rest
-		).normalized()
-
-	calibrated = true
-
-	print("Calibrated joints: ", calibration_rotations.size())
 
 
 func reset_pose():
