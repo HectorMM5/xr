@@ -5,7 +5,8 @@ var frames: Array = []
 var current_index: int = 0
 
 var elapsed: float = 0.0
-var start_timestamp: float = 0.0
+var capture_frequency: float = 120.0
+
 
 func load_file(file_path: String) -> bool:
 	if not FileAccess.file_exists(file_path):
@@ -42,10 +43,9 @@ func load_file(file_path: String) -> bool:
 	current_index = 0
 	elapsed = 0.0
 
-	start_timestamp = float(frames[0]["timestamp"])
-
-	print("First timestamp: ", start_timestamp)
-	print("Last timestamp: ", frames.back()["timestamp"])
+	print("Recording loaded")
+	print("Total frames: ", frames.size())
+	print("Capture frequency: ", capture_frequency)
 
 	return true
 
@@ -57,13 +57,13 @@ func feed_frames(delta: float, receiver: Callable):
 		var dto: Dictionary = frames[current_index]
 
 		var scheduled_time = (
-			float(dto["timestamp"]) - start_timestamp
+			current_index / capture_frequency
 		)
 
 		if scheduled_time > elapsed:
 			break
 
-		receiver.call(dto)
+		receiver.call(dto, scheduled_time)
 
 		if current_index == 0:
 			print("Playback started")

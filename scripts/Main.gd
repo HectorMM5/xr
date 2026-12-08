@@ -12,6 +12,9 @@ enum InputMode {
 @export var file_path: String = "res://assets/testkr1_s.json"
 @export var udp_port: int = 9000
 
+@export_range(1.0, 1000.0)
+var capture_frequency: float = 120.0
+
 var file_input = FileInput.new()
 var stream_input = StreamInput.new()
 var translator = QualisysTranslator.new()
@@ -19,7 +22,6 @@ var translator = QualisysTranslator.new()
 var playback_delay: float = 0.1
 var elapsed: float = 0.0
 
-var start_timestamp: float = 0.0
 var playback_started: bool = false
 
 var frames: Array[MotionFrame] = []
@@ -28,9 +30,15 @@ var loaded: bool = false
 
 
 func _ready():
+	file_input.capture_frequency = capture_frequency
+	stream_input.capture_frequency = capture_frequency
+
 	match input_mode:
 		InputMode.FILE:
 			loaded = file_input.load_file(file_path)
+
+			if loaded:
+				file_input.feed_frames(0.0, receive_dto)
 
 		InputMode.LIVE:
 			loaded = stream_input.start(udp_port)
@@ -53,17 +61,12 @@ func _process(delta: float):
 	update_avatar()
 
 
-func receive_dto(dto: Dictionary):
-	var frame = translator.translate(dto)
+func receive_dto(dto: Dictionary, timestamp: float):
+	var frame = translator.translate(dto, timestamp)
 
-	# Establish the time origin using the first frame.
 	if not playback_started:
-		start_timestamp = frame.timestamp
 		elapsed = 0.0
 		playback_started = true
-
-	# Normalize incoming timestamps.
-	frame.timestamp -= start_timestamp
 
 	receive_frame(frame)
 
