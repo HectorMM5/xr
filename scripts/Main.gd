@@ -7,9 +7,9 @@ enum InputMode {
 
 @export var avatar_controller: Node3D
 
-@export var input_mode: InputMode = InputMode.LIVE
+@export var input_mode: InputMode = InputMode.FILE
 
-@export var file_path: String = "res://assets/walk.json"
+@export var file_path: String = "res://assets/testkr1_s.json"
 @export var udp_port: int = 9000
 
 var file_input = FileInput.new()

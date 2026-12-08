@@ -6,6 +6,9 @@ var bone_ids: Dictionary = {}
 var rest_rotations: Dictionary = {}
 var global_rest_rotations: Dictionary = {}
 
+var calibration_rotations: Dictionary = {}
+var calibrated: bool = false
+
 var BONE_MAPPING = {
 	Joint.Type.HIPS: "mixamorig_Hips",
 	Joint.Type.SPINE: "mixamorig_Spine",
@@ -56,23 +59,60 @@ func _ready():
 		).basis.orthonormalized().get_rotation_quaternion()
 
 
-func rotate_joint(joint: Joint.Type, offset: Quaternion):
+func rotate_joint(joint: Joint.Type, rotation: Quaternion):
 	if not bone_ids.has(joint):
 		return
 
-	var rest: Quaternion = global_rest_rotations[joint]
+	if not calibration_rotations.has(joint):
+		return
 
-	var local_offset = rest.inverse() * offset * rest
+	var bone_id: int = bone_ids[joint]
 
-	skeleton.set_bone_pose_rotation(
-		bone_ids[joint],
-		(rest_rotations[joint] * local_offset).normalized()
-	)
+	var correction: Quaternion = calibration_rotations[joint]
+
+	var target_rotation = (
+		rotation * correction
+	).normalized()
+
+	var pose = skeleton.get_bone_global_pose(bone_id)
+
+	pose.basis = Basis(target_rotation)
+
+	skeleton.set_bone_global_pose(bone_id, pose)
 
 
 func apply_pose(rotations: Dictionary):
-	for joint in rotations:
-		rotate_joint(joint, rotations[joint])
+	if rotations.is_empty():
+		return
+
+	if not calibrated:
+		calibrate(rotations)
+
+	for joint in BONE_MAPPING:
+		if rotations.has(joint):
+			rotate_joint(joint, rotations[joint])
+			
+			
+func calibrate(rotations: Dictionary):
+	calibration_rotations.clear()
+
+	for joint in BONE_MAPPING:
+		if not bone_ids.has(joint):
+			continue
+
+		if not rotations.has(joint):
+			continue
+
+		var source_rest: Quaternion = rotations[joint]
+		var avatar_rest: Quaternion = global_rest_rotations[joint]
+
+		calibration_rotations[joint] = (
+			source_rest.inverse() * avatar_rest
+		).normalized()
+
+	calibrated = true
+
+	print("Calibrated joints: ", calibration_rotations.size())
 
 
 func reset_pose():

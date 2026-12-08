@@ -41,15 +41,22 @@ func translate(dto: Dictionary) -> MotionFrame:
 			continue
 
 		var joint = joint_mapping[id]
-		var r = segment["rotation"]
-		var p = segment["position"]
 
-		frame.joint_rotations[joint] = Quaternion(
+		var p = segment["position"]
+		var r = segment["rotation"]
+
+		var position = Vector3(
+			p[0], p[1], p[2]
+		) / 1000.0
+
+		var rotation = Quaternion(
 			r[0], r[1], r[2], r[3]
 		).normalized()
 
-		frame.joint_positions[joint] = Vector3(
-			p[0], p[1], p[2]
-		) / 1000.0
+		frame.joint_positions[joint] = position
+		frame.joint_rotations[joint] = rotation
+
+		if joint == Joint.Type.HIPS:
+			frame.root_position = position
 
 	return frame
