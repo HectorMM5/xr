@@ -8,6 +8,7 @@ var elapsed: float = 0.0
 var capture_frequency: float = 120.0
 
 
+# Loads and validates the given JSON
 func load_file(file_path: String) -> bool:
 	if not FileAccess.file_exists(file_path):
 		push_error("File does not exist: " + file_path)
@@ -50,6 +51,7 @@ func load_file(file_path: String) -> bool:
 	return true
 
 
+# Periodically calls receive DTO with the given JSON frame
 func feed_frames(delta: float, receiver: Callable):
 	elapsed += delta
 

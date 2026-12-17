@@ -37,6 +37,7 @@ func _ready():
 		push_error("Skeleton not assigned")
 		return
 
+	# For each joint in our enum, map the corresponding bone in our dictionary
 	for joint in BONE_MAPPING:
 		var bone_name: String = BONE_MAPPING[joint]
 		var bone_id: int = skeleton.find_bone(bone_name)
@@ -47,6 +48,7 @@ func _ready():
 
 		bone_ids[joint] = bone_id
 
+		# Save rest rotations, as our rotation quaternions are given as relatives to rest
 		global_rest_rotations[joint] = (
 			skeleton.get_bone_global_rest(bone_id)
 			.basis.orthonormalized()
@@ -55,7 +57,7 @@ func _ready():
 
 	print("Mapped bones: ", bone_ids.size())
 
-
+# Rotate given joint
 func rotate_joint(joint: Joint.Type, rotation: Quaternion):
 	if not bone_ids.has(joint):
 		return

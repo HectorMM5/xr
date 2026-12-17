@@ -27,7 +27,7 @@ var joint_mapping: Dictionary = {
 	19: Joint.Type.RIGHT_FOOT
 }
 
-
+# Translates JSON frame object into MotionFrame
 func translate(dto: Dictionary, timestamp: float) -> MotionFrame:
 	var frame = MotionFrame.new()
 

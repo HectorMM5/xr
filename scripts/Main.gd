@@ -6,10 +6,10 @@ enum InputMode {
 }
 
 @export var avatar_controller: Node3D
-
 @export var input_mode: InputMode = InputMode.FILE
 
-@export var file_path: String = "res://assets/testkr1_s.json"
+var file_path: String = ""
+
 @export var udp_port: int = 9000
 
 @export_range(1.0, 1000.0)
@@ -61,6 +61,7 @@ func _process(delta: float):
 	update_avatar()
 
 
+# Accesses translated JSON frame and adds it to frames.
 func receive_dto(dto: Dictionary, timestamp: float):
 	var frame = translator.translate(dto, timestamp)
 
@@ -79,6 +80,7 @@ func receive_frame(frame: MotionFrame):
 	frames.append(frame)
 
 
+# Applies poses calculated by interpolation between two frames.
 func update_avatar():
 	if not playback_started or frames.is_empty():
 		return

@@ -8,7 +8,7 @@ var root_position: Vector3 = Vector3.ZERO
 var joint_positions: Dictionary = {}
 var joint_rotations: Dictionary = {}
 
-
+# Returns an interpolation frame 
 func interpolate(
 	next: MotionFrame,
 	playback_time: float
